@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TeamSync | Sign in</title>
+  <link rel="icon" type="image/png" href="/assets/teamsync-mark.png">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/auth.js"></script>
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <section class="auth-brand" aria-labelledby="auth-intro">
+      <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>TeamSync</a>
+      <div class="auth-story">
+        <h1 id="auth-intro">A task board for<br> group projects</h1>
+        <p>Assign work by skill and workload, then track what your team has submitted and approved.</p>
+        <figure class="auth-preview">
+          <figcaption>Example task <strong>Interface wireframes</strong></figcaption>
+          <ol aria-label="Task workflow">
+            <li>To do</li>
+            <li>In progress</li>
+            <li aria-current="step">Review</li>
+            <li>Done</li>
+          </ol>
+          <div class="preview-assignee"><span class="avatar" aria-hidden="true">A</span><span>Ahmed<small>Assigned to this task</small></span></div>
+        </figure>
+      </div>
+      <small class="auth-course">CS1445 Web Application Development</small>
+    </section>
+    <section class="auth-form" aria-labelledby="auth-title">
+      <div class="auth-inner">
+        <h2 id="auth-title">Sign in to TeamSync</h2>
+        <p class="muted" id="auth-sub">Use your email address to open your workspace</p>
+        <form id="auth-form">
+          <label id="name-field" hidden>Full name<input name="name" maxlength="80" autocomplete="name"></label>
+          <label>Email address<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+          <label>Password<input type="password" name="password" required minlength="8" maxlength="72" autocomplete="current-password"></label>
+          <p class="error" id="auth-error" role="alert"></p>
+          <button class="primary wide" id="auth-button">Sign in</button>
+        </form>
+        <p class="muted" id="auth-switch"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

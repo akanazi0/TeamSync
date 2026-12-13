@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TeamSync gives student teams one place to assign tasks, track deadlines, review submissions, and see each member’s contribution.">
+  <title>TeamSync | Group project workspace</title>
+  <link rel="icon" type="image/png" href="/assets/teamsync-mark.png">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/landing.css">
+  <script type="module" src="/assets/landing.js"></script>
+</head>
+<body class="landing-page">
+  <header class="landing-header">
+    <div class="landing-container landing-nav">
+      <a href="/" class="brand"><span class="logo" aria-hidden="true"></span>TeamSync</a>
+      <nav class="section-nav" aria-label="On this page">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions"><a class="nav-signin" href="/login">Sign in</a><a class="landing-button primary" href="/register">Create an account</a></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero" aria-labelledby="landing-title">
+      <div class="landing-container hero-layout">
+        <div class="hero-copy">
+          <p class="section-label">For student project teams</p>
+          <h1 id="landing-title">Keep your group project <span>on track</span></h1>
+          <p class="hero-description">Create a shared project, assign tasks to teammates, and see what’s due. Review submissions in the same workspace and see who contributed to the finished work.</p>
+          <div class="landing-actions"><a class="landing-button primary" href="/register">Create an account</a><a class="landing-button secondary" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a></div>
+        </div>
+
+        <div class="hero-visual">
+          <figure class="workspace-preview" aria-labelledby="sample-project">
+            <figcaption><span>Example workspace</span><strong id="sample-project">Web Development Project</strong></figcaption>
+            <div class="sample-progress"><span>Project progress</span><strong>55%</strong><div class="sample-meter" aria-hidden="true"><span></span></div></div>
+            <div class="sample-board">
+              <div><h2><span class="sample-dot" aria-hidden="true"></span>To do</h2><p><strong>Test plan</strong><span>Ayman</span></p></div>
+              <div><h2><span class="sample-dot progress" aria-hidden="true"></span>In progress</h2><p><strong>Task board</strong><span>Ahmed</span></p></div>
+              <div><h2><span class="sample-dot review" aria-hidden="true"></span>Review</h2><p><strong>Analytics page</strong><span>Mohammed</span></p></div>
+            </div>
+          </figure>
+          <aside class="sample-notice" aria-label="Example notification">
+            <span class="notice-icon" aria-hidden="true">✓</span><div><strong>Database schema approved</strong><p>Tariq’s work is recorded in Team analytics.</p></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-workflow" id="how-it-works" aria-labelledby="workflow-title">
+      <div class="landing-container workflow-layout">
+        <header class="workflow-intro" data-reveal>
+          <p class="section-label">How it works</p>
+          <h2 id="workflow-title">From forming a team to finishing the project</h2>
+          <p>Here’s what a group assignment looks like when everyone can see the same plan.</p>
+        </header>
+        <ol class="workflow" id="workflow">
+          <li class="workflow-step" aria-current="step">
+            <span class="workflow-number" aria-hidden="true">1</span>
+            <div class="step-content"><h3>Create a project and invite your team</h3><p>Mohammed creates a project, sets its deadline, and shares an invite code. Teammates use the code to join the same workspace.</p></div>
+            <div class="step-example"><span>Project</span><strong>Web Development</strong><small>Lead: Mohammed</small></div>
+          </li>
+          <li class="workflow-step">
+            <span class="workflow-number" aria-hidden="true">2</span>
+            <div class="step-content"><h3>Assign tasks and track progress</h3><p>Set each task’s deadline and estimated effort. TeamSync suggests a teammate based on skills and workload, and the lead chooses who gets the task.</p></div>
+            <div class="step-example"><span>Assigned to Ahmed</span><strong>Task board</strong><small>Frontend · In progress</small></div>
+          </li>
+          <li class="workflow-step">
+            <span class="workflow-number" aria-hidden="true">3</span>
+            <div class="step-content"><h3>Review submissions and see contributions</h3><p>Members submit their work for review. The lead can approve it or send it back. Approved work counts toward each member’s contribution.</p></div>
+            <div class="step-example"><span>Approved by Mohammed</span><strong>Database schema</strong><small>Completed by Tariq</small></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="landing-features" id="features" aria-labelledby="features-title">
+      <div class="landing-container">
+        <header class="feature-intro" data-reveal><p class="section-label">What you can track</p><h2 id="features-title">Know what needs attention</h2><p>Check upcoming deadlines before the next team meeting, and see how much approved work each teammate contributed.</p></header>
+        <div class="feature-grid">
+          <article class="feature-panel deadlines" data-reveal>
+            <div><h3>Upcoming deadlines</h3><p>See what’s due in the calendar. Deadline risk helps the team decide which open tasks to tackle first.</p></div>
+            <ul class="deadline-example" aria-label="Example deadlines">
+              <li><span><strong>REST API integration</strong><small>Ali · Due Friday</small></span><span class="tag amber">At risk</span></li>
+              <li><span><strong>Test plan</strong><small>Ayman · Due Monday</small></span><span class="tag green">On track</span></li>
+            </ul>
+          </article>
+          <article class="feature-panel contributions" data-reveal>
+            <div><h3>Team contributions</h3><p>See the share of approved work recorded for each teammate. The result reflects the tasks tracked in TeamSync.</p></div>
+            <dl class="contribution-example" aria-label="Example contribution shares">
+              <div><dt>Ali</dt><dd><progress max="100" value="40" aria-label="Ali’s share"></progress><span>40%</span></dd></div>
+              <div><dt>Tariq</dt><dd><progress max="100" value="35" aria-label="Tariq’s share"></progress><span>35%</span></dd></div>
+              <div><dt>Mohammed</dt><dd><progress max="100" value="25" aria-label="Mohammed’s share"></progress><span>25%</span></dd></div>
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-faq landing-container" id="faq" aria-labelledby="faq-title">
+      <header data-reveal><p class="section-label">FAQ</p><h2 id="faq-title">Frequently asked questions</h2></header>
+      <div class="faq-list" data-reveal>
+        <details><summary>How do I join a group project?</summary><div class="faq-answer"><p>Create an account or sign in, open Projects, and choose Join project. Enter the invite code shared by your project lead.</p></div></details>
+        <details><summary>How does TeamSync suggest an assignee?</summary><div class="faq-answer"><p>It compares the task’s required skill and estimated effort with each member’s listed skills, weekly capacity, and remaining workload. The project lead makes the final assignment.</p></div></details>
+        <details><summary>Who can approve a task?</summary><div class="faq-answer"><p>The assigned teammate can submit it for review. The project lead can mark it as Done or return it to In progress.</p></div></details>
+        <details><summary>What do contribution percentages mean?</summary><div class="faq-answer"><p>They show each person’s share of approved task points. The points account for effort, difficulty, and submission timing to summarize the work recorded in TeamSync.</p></div></details>
+        <details><summary>Can someone outside the project see our work?</summary><div class="faq-answer"><p>Project information is available to signed-in project members. Share the invite code only with the people you want on the project.</p></div></details>
+      </div>
+    </section>
+
+    <section class="landing-cta" aria-labelledby="start-title" data-reveal>
+      <div class="landing-container cta-layout"><div><h2 id="start-title">Start your team’s next project</h2><p>Create a workspace or join one with your team’s invite code.</p></div><div class="landing-actions"><a class="landing-button primary" href="/register">Create an account</a><a class="landing-button secondary" href="/login">Sign in</a></div></div>
+    </section>
+  </main>
+
+  <footer class="landing-footer"><div class="landing-container footer-layout"><a class="brand" href="/"><span class="logo" aria-hidden="true"></span>TeamSync</a><span>CS1445 Web Application Development</span></div></footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+import mongoose from 'mongoose';
+const { Schema, model } = mongoose;
+const ref = name => ({ type: Schema.Types.ObjectId, ref: name, required: true });
+const opts = { timestamps: true };
+export const User = model('User', new Schema({ name:{type:String,required:true,trim:true,maxlength:80},email:{type:String,required:true,unique:true,lowercase:true,trim:true},passwordHash:{type:String,required:true,select:false},skills:[String],capacity:{type:Number,default:10,min:1,max:80},theme:{type:String,enum:['light','dark'],default:'light'} },opts));
+export const Project = model('Project',new Schema({name:{type:String,required:true,maxlength:100},description:{type:String,maxlength:1000,default:''},deadline:{type:Date,required:true},owner:ref('User'),code:{type:String,unique:true,required:true}},opts));
+const membershipSchema=new Schema({project:ref('Project'),user:ref('User'),role:{type:String,enum:['leader','member'],required:true}},opts);
+membershipSchema.index({project:1,user:1},{unique:true});
+export const Membership=model('Membership',membershipSchema);
+export const Task=model('Task',new Schema({project:ref('Project'),title:{type:String,required:true,maxlength:120},description:{type:String,maxlength:1000,default:''},assignee:ref('User'),skill:{type:String,default:''},priority:{type:String,enum:['Low','Medium','High'],default:'Medium'},effort:{type:Number,min:1,max:80,required:true},difficulty:{type:Number,min:1,max:5,required:true},deadline:{type:Date,required:true},status:{type:String,enum:['To do','In progress','Review','Done'],default:'To do'},progress:{type:Number,min:0,max:100,default:0},submittedAt:Date,approvedAt:Date},opts));
+export const Comment=model('Comment',new Schema({project:ref('Project'),task:ref('Task'),author:ref('User'),body:{type:String,required:true,maxlength:600}},opts));
+export const Activity=model('Activity',new Schema({project:ref('Project'),actor:ref('User'),message:{type:String,required:true}},opts));
+export const Notification=model('Notification',new Schema({user:ref('User'),project:ref('Project'),message:{type:String,required:true},read:{type:Boolean,default:false}},opts));
+export const Session=model('Session',new Schema({user:ref('User'),tokenHash:{type:String,unique:true,required:true},expiresAt:{type:Date,required:true,index:{expireAfterSeconds:0}}}));

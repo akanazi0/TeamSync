@@ -1,0 +1,50 @@
+
+> teamsync@1.0.0 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: weighted approval points and normalized share
+ok 1 - weighted approval points and normalized share
+  ---
+  duration_ms: 0.93287
+  type: 'test'
+  ...
+# Subtest: review not counted as approved contribution
+ok 2 - review not counted as approved contribution
+  ---
+  duration_ms: 0.175936
+  type: 'test'
+  ...
+# Subtest: empty project returns zero
+ok 3 - empty project returns zero
+  ---
+  duration_ms: 0.183918
+  type: 'test'
+  ...
+# Subtest: workload uses remaining effort and detects overload
+ok 4 - workload uses remaining effort and detects overload
+  ---
+  duration_ms: 0.191709
+  type: 'test'
+  ...
+# Subtest: recommendation ranks skill match with free capacity
+ok 5 - recommendation ranks skill match with free capacity
+  ---
+  duration_ms: 0.335196
+  type: 'test'
+  ...
+# Subtest: deadline risk classifies overdue, close, safe, review, done
+ok 6 - deadline risk classifies overdue, close, safe, review, done
+  ---
+  duration_ms: 0.111909
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55.883686
