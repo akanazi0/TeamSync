@@ -1,0 +1,32 @@
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadSession, requireUser } from './middleware/auth.js';
+import { securityHeaders, handleError } from './middleware/security.js';
+import { registerPageRoutes } from './routes/pages.js';
+import { registerAuthRoutes } from './routes/auth.js';
+import { registerAccountRoutes } from './routes/account.js';
+import { registerProjectsRoutes } from './routes/projects.js';
+import { registerTasksRoutes } from './routes/tasks.js';
+import { registerAnalyticsRoutes } from './routes/analytics.js';
+import { registerNotificationsRoutes } from './routes/notifications.js';
+export function createApp() {
+    const app = express();
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+    app.disable('x-powered-by');
+    app.use(express.json({ limit: '64kb' }));
+    app.use(securityHeaders);
+    app.use('/assets', express.static(path.join(root, 'public'), { index: false }));
+    app.use(loadSession);
+    registerAuthRoutes(app);
+    app.use('/api', requireUser);
+    registerAccountRoutes(app);
+    registerProjectsRoutes(app);
+    registerTasksRoutes(app);
+    registerAnalyticsRoutes(app);
+    registerNotificationsRoutes(app);
+    registerPageRoutes(app, root);
+    app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
+    app.use(handleError);
+    return app;
+}

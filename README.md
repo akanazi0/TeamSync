@@ -17,14 +17,23 @@ Default connection: `mongodb://127.0.0.1:27017/teamsync`. Override in PowerShell
 
 ## Verification
 
-- `npm test` runs six pure-JavaScript algorithm tests (does not need MongoDB or npm packages).
+- `npm test` runs algorithm and workspace tests (does not need MongoDB or npm packages).
 - With MongoDB and the app running, open another terminal and execute `npm run test:api`. This tests unauthenticated access, registration, project creation, outsider protection, invitations, role permissions, status workflow, comments, analytics, deletion and logout. It deletes its test project and leaves three test accounts in the local database. If using another port set `$env:BASE_URL="http://localhost:3001"`.
 - Manually sign in as the demo leader; open Board, Analytics, Calendar, Team, Notifications and Settings. Create a task, request a suggested assignee, assign it, then sign in as its assignee and submit it for review. Sign back in as leader and approve. Verify points update. Refresh and restart the server to verify persistence. Verify a user not in the project cannot open its API URL.
-- Images under `docs/screenshots` show the running application with the sample project.
+- Images under `docs/screenshots` are older sample previews; replace them with screenshots from the current running application for submission.
 
 ## Project organization
 
-`src/server.js` — Express routes, authentication, role checks, validation and HTTP responses; `src/models.js` — eight MongoDB models; `src/analytics.js` — deterministic scoring and recommendations; `views/` — public landing and authentication pages and the protected workspace; `public/` — CSS and raw ES6 JavaScript; `scripts/` — demo seeding and API verification; `tests/` — algorithm tests; `docs/API.md` — endpoint reference.
+- `src/server.js`: MongoDB connection and server startup.
+- `src/app.js`: Express configuration and route registration.
+- `src/routes/`: separate authentication, account, projects, tasks, analytics, notifications and page routes.
+- `src/middleware/`: session authentication, HTTP security and error handling.
+- `src/services/projects.js`: project membership checks and shared data helpers.
+- `src/models/`: individual Mongoose models; `src/models.js` re-exports them for existing scripts.
+- `src/analytics.js`: deterministic contribution, workload, risk and recommendation algorithms.
+- `public/app.js`: navigation and workspace coordination; `public/js/pages/`: page classes; `public/js/ui.js`: shared UI helpers.
+- `public/workspace.js`, `public/theme.js`: data requests, workspace state and theme persistence.
+- `views/`, `scripts/`, `tests/`, `docs/`: HTML views, local scripts, automated checks and documentation.
 
 ## Roles and workflow
 

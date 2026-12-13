@@ -25,7 +25,7 @@ Base URL: `http://localhost:3000/api`. Requests carrying data use JSON (`Content
 | GET | /tasks/:id/comments | none | Project member |
 | POST | /tasks/:id/comments | body | Project member; 201 |
 | GET | /projects/:id/analytics | none | Project member |
-| GET | /projects/:id/recommendations | skill, effort (query) | Project member |
+| GET | /projects/:id/recommendations | skill, effort, optional excludeTask (query) | Project member |
 | GET | /notifications | none | Own notifications |
 | PATCH | /notifications/read | {} | Mark own notifications read |
 
@@ -33,4 +33,4 @@ Task fields: `title`, `description`, `assignee`, `skill`, `priority` (Low/Medium
 
 Common status codes: 200 OK; 201 created; 400 invalid request; 401 not authenticated; 403 forbidden; 404 resource not found/not a member; 409 conflict; 415 wrong content type; 500 unexpected server error. Errors contain `{ "error": "message" }`.
 
-Example: `GET /api/projects/:id/recommendations?skill=Backend&effort=4` retrieves ranked candidates; it does not assign a task. The leader selects a candidate and submits a POST to create the task.
+Example: `GET /api/projects/:id/recommendations?skill=Backend&effort=4` retrieves ranked candidates; it does not assign a task. When editing an existing task, pass its ID as `excludeTask` so its remaining effort is replaced rather than counted twice. The leader selects a candidate and submits a POST to create the task.
