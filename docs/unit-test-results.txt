@@ -6,45 +6,129 @@ TAP version 13
 # Subtest: weighted approval points and normalized share
 ok 1 - weighted approval points and normalized share
   ---
-  duration_ms: 0.93287
+  duration_ms: 1.356991
   type: 'test'
   ...
 # Subtest: review not counted as approved contribution
 ok 2 - review not counted as approved contribution
   ---
-  duration_ms: 0.175936
+  duration_ms: 2.256363
   type: 'test'
   ...
 # Subtest: empty project returns zero
 ok 3 - empty project returns zero
   ---
-  duration_ms: 0.183918
+  duration_ms: 0.221343
   type: 'test'
   ...
 # Subtest: workload uses remaining effort and detects overload
 ok 4 - workload uses remaining effort and detects overload
   ---
-  duration_ms: 0.191709
+  duration_ms: 0.246521
   type: 'test'
   ...
 # Subtest: recommendation ranks skill match with free capacity
 ok 5 - recommendation ranks skill match with free capacity
   ---
-  duration_ms: 0.335196
+  duration_ms: 0.801686
   type: 'test'
   ...
 # Subtest: deadline risk classifies overdue, close, safe, review, done
 ok 6 - deadline risk classifies overdue, close, safe, review, done
   ---
-  duration_ms: 0.111909
+  duration_ms: 0.229816
   type: 'test'
   ...
-1..6
-# tests 6
+# Subtest: editing a task replaces its remaining effort instead of counting it twice
+ok 7 - editing a task replaces its remaining effort instead of counting it twice
+  ---
+  duration_ms: 8.137516
+  type: 'test'
+  ...
+# Subtest: all eight separated workspace pages render sample data
+ok 8 - all eight separated workspace pages render sample data
+  ---
+  duration_ms: 17.667297
+  type: 'test'
+  ...
+# Subtest: member board hides leader-only creation and escapes user content
+ok 9 - member board hides leader-only creation and escapes user content
+  ---
+  duration_ms: 0.273451
+  type: 'test'
+  ...
+# Subtest: HTTP security rejects foreign origin and non-JSON mutations
+ok 10 - HTTP security rejects foreign origin and non-JSON mutations
+  ---
+  duration_ms: 1.877804
+  type: 'test'
+  ...
+# Subtest: Render HTTPS origin validation remains compatible with proxy HTTP
+ok 11 - Render HTTPS origin validation remains compatible with proxy HTTP
+  ---
+  duration_ms: 0.264998
+  type: 'test'
+  ...
+# Subtest: error middleware returns control when headers were already sent
+ok 12 - error middleware returns control when headers were already sent
+  ---
+  duration_ms: 0.2192
+  type: 'test'
+  ...
+# Subtest: initial workspace loads account, projects and notifications in parallel; then active detail
+ok 13 - initial workspace loads account, projects and notifications in parallel; then active detail
+  ---
+  duration_ms: 7.359396
+  type: 'test'
+  ...
+# Subtest: same-project navigation reuses loaded data without API calls
+ok 14 - same-project navigation reuses loaded data without API calls
+  ---
+  duration_ms: 0.553913
+  type: 'test'
+  ...
+# Subtest: switching projects only requests the new detail
+ok 15 - switching projects only requests the new detail
+  ---
+  duration_ms: 0.288314
+  type: 'test'
+  ...
+# Subtest: late responses cannot overwrite the latest project selection
+ok 16 - late responses cannot overwrite the latest project selection
+  ---
+  duration_ms: 0.501334
+  type: 'test'
+  ...
+# Subtest: failed project selection preserves the previous workspace
+ok 17 - failed project selection preserves the previous workspace
+  ---
+  duration_ms: 0.716428
+  type: 'test'
+  ...
+# Subtest: refresh after mutation reloads workspace and publishes updated event
+ok 18 - refresh after mutation reloads workspace and publishes updated event
+  ---
+  duration_ms: 0.406061
+  type: 'test'
+  ...
+# Subtest: theme is applied to root, persisted and cleared on logout
+ok 19 - theme is applied to root, persisted and cleared on logout
+  ---
+  duration_ms: 0.202644
+  type: 'test'
+  ...
+# Subtest: GET API requests accept cancellation and return server errors
+ok 20 - GET API requests accept cancellation and return server errors
+  ---
+  duration_ms: 1.181076
+  type: 'test'
+  ...
+1..20
+# tests 20
 # suites 0
-# pass 6
+# pass 20
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 55.883686
+# duration_ms 170.871964
