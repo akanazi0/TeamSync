@@ -1,3 +1,6 @@
+import { applyTheme, clearTheme } from './theme.js';
+import { APIClient, Workspace } from './workspace.js';
+
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initials=n=>String(n||'?').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
@@ -12,25 +15,11 @@ const panel=(title,sub,body,extra='')=>`<section class="panel"><div class="panel
 const empty=(title,sub,action='')=>`<section class="panel empty"><h2>${title}</h2><p>${sub}</p>${action}</section>`;
 const button=(text,action,cls='',id='')=>`<button class="${cls}" data-action="${action}" data-id="${esc(id)}">${text}</button>`;
 const formData=f=>Object.fromEntries(new FormData(f));
-class APIClient {
-  async request(url,method='GET',body){const options={method,headers:{Accept:'application/json'}};if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body);}const r=await fetch(`/api${url}`,options);if(r.status===401){location.href='/login';throw Error('Session expired.');}const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed.');return data;}
-}
 class Modal {
   constructor(){this.dialog=$('#modal');$('#close-modal').addEventListener('click',()=>this.close());}
   open(title,body){$('#modal-title').textContent=title;$('#modal-body').innerHTML=body;if(!this.dialog.open)this.dialog.showModal();}
   close(){this.dialog.close();}
   bind(selector,handler){const f=$(selector);if(!f)return;f.addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;try{await handler(formData(f),f);}catch(err){const error=f.querySelector('.error');if(error)error.textContent=err.message;else throw err;}finally{if(b)b.disabled=false;}});}
-}
-class Workspace extends EventTarget {
-  constructor(api){super();this.api=api;this.projects=[];this.detail=null;this.notifications=[];this.active=null;}
-  async load(){this.user=await this.api.request('/me');[this.projects,this.notifications]=await Promise.all([this.api.request('/projects'),this.api.request('/notifications')]);const requested=new URLSearchParams(location.search).get('project');this.active=this.projects.find(p=>p._id===(this.active||requested))?._id||this.projects[0]?._id||null;await this.select(this.active);}
-  async select(id){this.active=id;this.detail=id?await this.api.request(`/projects/${id}`):null;this.dispatchEvent(new CustomEvent('updated'));}
-  async mutate(url,method,body){await this.api.request(url,method,body);await this.load();}
-  get tasks(){return this.detail?.tasks||[];}
-  get members(){return this.detail?.members||[];}
-  get leader(){return this.detail?.role==='leader';}
-  name(id){return this.members.find(m=>m.user._id===id)?.user.name||'Unknown member';}
-  risk(id){return this.detail?.analytics.risks.find(r=>r.id===id)?.risk||'On track';}
 }
 class Dashboard {
   constructor(w){this.w=w;}
@@ -91,8 +80,8 @@ class Dashboard {
 class ProjectManager {
   constructor(w,modal,toast){this.w=w;this.modal=modal;this.toast=toast;}
   render(){return head('Projects','Manage projects and collaborate with your teammates.',button('Join project','join-project')+button('+ New project','create-project','primary'))+(this.w.projects.length?`<div class="grid project-grid">${this.w.projects.map(p=>`<article class="project-card"><div class="project-meta">${tag(p.role)}<span>Due ${fmt(p.deadline)}</span></div><h2>${esc(p.name)}</h2><p>${esc(p.description||'No description')}</p><div class="project-meta"><span>Progress</span><b>${p.progress}%</b></div>${bar(p.progress)}<small>${p.completed} / ${p.total} tasks approved</small><div class="actions">${button('Open project','select-project','primary',p._id)}${p.role==='leader'?button('Edit','edit-project','',p._id)+button('Delete','delete-project','danger',p._id):''}</div></article>`).join('')}</div>`:empty('No projects yet','Create your first project or join using an invite code.',button('+ New project','create-project','primary')));}
-  edit(id){const p=this.w.projects.find(x=>x._id===id);this.modal.open(p?'Edit project':'Create project',`<form id="project-form"><label>Project name<input name="name" required maxlength="100" value="${esc(p?.name)}"></label><label>Description<textarea name="description" maxlength="1000">${esc(p?.description)}</textarea></label><label>Deadline<input name="deadline" type="datetime-local" required value="${p?localDate(p.deadline):todayInput()}"></label><p class="error" role="alert"></p><div class="modal-actions"><button class="primary">${p?'Save changes':'Create project'}</button></div></form>`);this.modal.bind('#project-form',async d=>{d.deadline=new Date(d.deadline).toISOString();if(p)await this.w.mutate(`/projects/${id}`,'PUT',d);else{const result=await this.w.api.request('/projects','POST',d);this.w.active=result._id;await this.w.load();}this.modal.close();this.toast('Project saved.');});}
-  join(){this.modal.open('Join a project','<form id="join-form"><p class="muted">Ask the project leader for the invite code.</p><label>Invite code<input name="code" required maxlength="32"></label><p class="error" role="alert"></p><button class="primary">Join project</button></form>');this.modal.bind('#join-form',async d=>{const r=await this.w.api.request('/projects/join','POST',d);this.w.active=r._id;await this.w.load();this.modal.close();this.toast('Project joined.');});}
+  edit(id){const p=this.w.projects.find(x=>x._id===id);this.modal.open(p?'Edit project':'Create project',`<form id="project-form"><label>Project name<input name="name" required maxlength="100" value="${esc(p?.name)}"></label><label>Description<textarea name="description" maxlength="1000">${esc(p?.description)}</textarea></label><label>Deadline<input name="deadline" type="datetime-local" required value="${p?localDate(p.deadline):todayInput()}"></label><p class="error" role="alert"></p><div class="modal-actions"><button class="primary">${p?'Save changes':'Create project'}</button></div></form>`);this.modal.bind('#project-form',async d=>{d.deadline=new Date(d.deadline).toISOString();if(p)await this.w.mutate(`/projects/${id}`,'PUT',d);else{const result=await this.w.api.request('/projects','POST',d);await this.w.load(result._id);}this.modal.close();this.toast('Project saved.');});}
+  join(){this.modal.open('Join a project','<form id="join-form"><p class="muted">Ask the project leader for the invite code.</p><label>Invite code<input name="code" required maxlength="32"></label><p class="error" role="alert"></p><button class="primary">Join project</button></form>');this.modal.bind('#join-form',async d=>{const r=await this.w.api.request('/projects/join','POST',d);await this.w.load(r._id);this.modal.close();this.toast('Project joined.');});}
   async remove(id){if(confirm('Delete this project and all its tasks?')){await this.w.mutate(`/projects/${id}`,'DELETE');this.toast('Project deleted.');}}
 }
 class TaskManager {
@@ -142,8 +131,160 @@ class AnalyticsManager {
   constructor(w,dashboard){this.w=w;this.dashboard=dashboard;}
   render(){const w=this.w,a=w.detail?.analytics;if(!a)return head('Analytics','Understand your team’s work.')+empty('No active project','Create or join a project first.');return head('Team analytics','Recorded contribution, workload balance and deadline risk.')+`<div class="grid stats">${stat('Project progress',a.progress+'%','Weighted by estimated effort')}${stat('Approved points',a.totalPoints.toFixed(1),'Difficulty and timing adjusted')}${stat('Over capacity',a.members.filter(m=>m.overloaded).length,'Active workload exceeds capacity')}${stat('At risk / overdue',a.atRisk,'Excludes review and done')}</div><div class="grid two">${panel('Contribution share','Approved weighted points only',this.dashboard.contribution())}${panel('Workload balance','Remaining active hours vs stated weekly capacity',a.members.map(m=>`<div class="list-row"><div style="flex:1"><b>${esc(m.name)}</b><small>${m.workload}h remaining / ${m.capacity}h capacity</small>${bar(m.workload/m.capacity*100)}</div>${tag(m.overloaded?'At risk':'On track')}</div>`).join(''))}</div>${panel('Member breakdown','Scores are indicators of recorded work, not academic grades.',`<div class="table-wrap"><table><thead><tr><th>Member</th><th>Assigned</th><th>Approved</th><th>Points</th><th>Share</th></tr></thead><tbody>${a.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.assigned}</td><td>${m.completed}</td><td>${m.points}</td><td>${m.share}%</td></tr>`).join('')}</tbody></table></div>`)}<div class="section-gap">${panel('Deadline risk','Heuristic based on remaining hours, due date and progress.',a.risks.map(r=>`<div class="list-row"><b>${esc(r.title)}</b>${tag(r.risk)}</div>`).join('')||'<p class="muted">No tasks yet.</p>')}</div><div class="notice section-gap">Contribution = approved effort × difficulty multiplier × on-time factor. Shares are normalized across approved points. Workload compares all active remaining effort with self-reported capacity as a planning signal, not a weekly schedule.</div>`;}
 }
+const PAGE_ROUTES = Object.freeze({
+  '/': 'home', '/projects': 'projects', '/board': 'board', '/team': 'team',
+  '/calendar': 'calendar', '/analytics': 'analytics', '/notifications': 'notifications',
+  '/settings': 'settings'
+});
+
 class Application {
-  constructor(){this.api=new APIClient();this.w=new Workspace(this.api);this.modal=new Modal();this.toast=this.toast.bind(this);this.dashboard=new Dashboard(this.w);this.projects=new ProjectManager(this.w,this.modal,this.toast);this.tasks=new TaskManager(this.w,this.modal,this.toast);this.team=new TeamManager(this.w);this.calendar=new CalendarManager(this.w);this.analytics=new AnalyticsManager(this.w,this.dashboard);this.page=({'/':'home','/projects':'projects','/board':'board','/team':'team','/calendar':'calendar','/analytics':'analytics','/notifications':'notifications','/settings':'settings'})[location.pathname]||'home';this.w.addEventListener('updated',()=>this.render());$('#project-select').addEventListener('change',async e=>{try{await this.w.select(e.target.value);this.updateLinks();}catch(err){this.toast(err.message);}});$('#logout').addEventListener('click',async()=>{try{await this.api.request('/auth/logout','POST',{});location.href='/login';}catch(e){this.toast(e.message);}});this.bindMenu();$('#content').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)this.action(b.dataset.action,b.dataset.id).catch(err=>this.toast(err.message));});$('#content').addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('article[data-action]')){e.preventDefault();e.target.click();}});$('#content').addEventListener('input',e=>{if(e.target.id==='task-search'){this.tasks.filter=e.target.value;$('#lanes').innerHTML=this.tasks.lanes();}});$('#content').addEventListener('change',e=>{if(e.target.id==='task-filter'){this.tasks.mine=e.target.value==='mine';$('#lanes').innerHTML=this.tasks.lanes();}});}
+  constructor() {
+    this.api = new APIClient();
+    this.w = new Workspace(this.api);
+    this.modal = new Modal();
+    this.toast = this.toast.bind(this);
+    this.dashboard = new Dashboard(this.w);
+    this.projects = new ProjectManager(this.w, this.modal, this.toast);
+    this.tasks = new TaskManager(this.w, this.modal, this.toast);
+    this.team = new TeamManager(this.w);
+    this.calendar = new CalendarManager(this.w);
+    this.analytics = new AnalyticsManager(this.w, this.dashboard);
+    this.page = PAGE_ROUTES[location.pathname] || 'home';
+    this.navigationId = 0;
+    this.navigating = false;
+    this.w.addEventListener('updated', () => {
+      if (!this.navigating) {
+        this.render();
+        this.writeLocation('replace');
+      }
+    });
+    $('#project-select').addEventListener('change', event => {
+      this.navigate(this.pathForPage(), event.target.value);
+    });
+    $('#refresh-workspace').addEventListener('click', () => this.refresh());
+    $('#logout').addEventListener('click', async () => {
+      try {
+        await this.api.request('/auth/logout', 'POST', {});
+        clearTheme();
+        location.href = '/login';
+      } catch (error) { this.toast(error.message); }
+    });
+    this.bindMenu();
+    this.bindNavigation();
+    $('#content').addEventListener('click', event => {
+      const target = event.target.closest('[data-action]');
+      if (target) this.action(target.dataset.action, target.dataset.id).catch(error => this.toast(error.message));
+    });
+    $('#content').addEventListener('keydown', event => {
+      if (['Enter', ' '].includes(event.key) && event.target.matches('article[data-action]')) {
+        event.preventDefault();
+        event.target.click();
+      }
+    });
+    $('#content').addEventListener('input', event => {
+      if (event.target.id === 'task-search') {
+        this.tasks.filter = event.target.value;
+        $('#lanes').innerHTML = this.tasks.lanes();
+      }
+    });
+    $('#content').addEventListener('change', event => {
+      if (event.target.id === 'task-filter') {
+        this.tasks.mine = event.target.value === 'mine';
+        $('#lanes').innerHTML = this.tasks.lanes();
+      }
+    });
+  }
+
+  pathForPage() {
+    return Object.keys(PAGE_ROUTES).find(path => PAGE_ROUTES[path] === this.page) || '/';
+  }
+
+  routeURL(path = this.pathForPage(), id = this.w.active) {
+    return path + (id ? `?project=${encodeURIComponent(id)}` : '');
+  }
+
+  writeLocation(mode) {
+    const url = this.routeURL();
+    if (url !== location.pathname + location.search) {
+      history[mode === 'push' ? 'pushState' : 'replaceState'](null, '', url);
+    }
+  }
+
+  bindNavigation() {
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href]');
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || !Object.hasOwn(PAGE_ROUTES, url.pathname) || !this.w.user) return;
+      event.preventDefault();
+      this.navigate(url.pathname, url.searchParams.get('project') || this.w.active);
+      $('#sidebar').classList.remove('open');
+      $('#menu').setAttribute('aria-expanded', 'false');
+    });
+    window.addEventListener('popstate', () => {
+      if (!this.w.user) return;
+      this.navigate(location.pathname, new URLSearchParams(location.search).get('project'), 'replace');
+    });
+  }
+
+  setBusy(busy) {
+    $('#content').inert = busy;
+    $('#content').setAttribute('aria-busy', String(busy));
+    $('#workspace-status').textContent = busy ? 'Updating…' : '';
+    $('#refresh-workspace').disabled = busy;
+  }
+
+  async navigate(path, requested, mode = 'push') {
+    if (!Object.hasOwn(PAGE_ROUTES, path) || !this.w.user) return;
+    const id = this.w.projects.find(p => p._id === requested)?._id || this.w.projects[0]?._id || null;
+    const token = ++this.navigationId;
+    this.navigating = true;
+    try {
+      if ($('#modal').open) this.modal.close();
+      // Render from the current workspace immediately when the project did not change.
+      if (id !== this.w.active) this.setBusy(true);
+      const selected = await this.w.select(id);
+      if (!selected || token !== this.navigationId) return;
+      this.page = PAGE_ROUTES[path];
+      this.render();
+      this.writeLocation(mode);
+      window.scrollTo(0, 0);
+      this.setBusy(false);
+      $('#content').focus({ preventScroll: true });
+    } catch (error) {
+      if (token !== this.navigationId) return;
+      this.render();
+      this.writeLocation('replace');
+      this.toast(error.message);
+    } finally {
+      if (token === this.navigationId) {
+        this.navigating = false;
+        this.setBusy(false);
+      }
+    }
+  }
+
+  async refresh() {
+    if (!this.w.user) return this.init();
+    const token = ++this.navigationId;
+    this.navigating = true;
+    this.setBusy(true);
+    try {
+      if (await this.w.load() && token === this.navigationId) {
+        this.render();
+        this.writeLocation('replace');
+        this.toast('Workspace updated.');
+      }
+    } catch (error) {
+      if (token === this.navigationId) this.toast(error.message);
+    } finally {
+      if (token === this.navigationId) {
+        this.navigating = false;
+        this.setBusy(false);
+      }
+    }
+  }
   bindMenu() {
     const menu = $('#menu');
     const sidebar = $('#sidebar');
@@ -172,13 +313,29 @@ class Application {
       menu.setAttribute('aria-expanded', 'false');
     });
   }
-  async init(){try{await this.w.load();}catch(e){$('#content').innerHTML=empty('Could not load workspace',esc(e.message));}}
+  async init() {
+    this.setBusy(true);
+    try {
+      await this.w.load();
+    } catch (error) {
+      $('#content').innerHTML = empty('Could not load workspace', esc(error.message), button('Try again', 'retry-workspace', 'primary'));
+    } finally {
+      this.setBusy(false);
+    }
+  }
   toast(message){const t=$('#toast');t.textContent=message;t.classList.add('visible');clearTimeout(this.timer);this.timer=setTimeout(()=>t.classList.remove('visible'),3500);}
-  updateLinks(){const q=this.w.active?`?project=${encodeURIComponent(this.w.active)}`:'';document.querySelectorAll('nav a[data-page]').forEach(a=>{a.href=a.pathname+q;});document.querySelectorAll('#content a[href^="/"]').forEach(a=>a.href=a.pathname+q);const url=new URL(location.href);if(this.w.active)url.searchParams.set('project',this.w.active);else url.searchParams.delete('project');history.replaceState(null,'',url);}
-  render(){const w=this.w;document.body.classList.toggle('dark',w.user.theme==='dark');$('#user-name').textContent=w.user.name;$('#avatar').textContent=initials(w.user.name);$('#project-select').innerHTML=w.projects.length?w.projects.map(p=>`<option value="${esc(p._id)}" ${p._id===w.active?'selected':''}>${esc(p.name)}</option>`).join(''):'<option value="">No active project</option>';$('#project-select').disabled=!w.projects.length;$('#unread').textContent=w.notifications.filter(n=>!n.read).length||'';document.querySelectorAll('nav a[data-page]').forEach(a=>{const active=a.dataset.page===this.page;a.classList.toggle('active',active);if(active){a.setAttribute('aria-current','page');$('#crumb').textContent=a.textContent.trim().replace(/^[^A-Za-z]+/,'').replace(/\d+$/,'').trim();}else a.removeAttribute('aria-current');});const views={home:()=>this.dashboard.render(),projects:()=>this.projects.render(),board:()=>this.tasks.render(),team:()=>this.team.render(),calendar:()=>this.calendar.render(),analytics:()=>this.analytics.render(),notifications:()=>this.notifications(),settings:()=>this.settings()};$('#content').innerHTML=views[this.page]();this.updateLinks();if(this.page==='settings')this.bindSettings();}
+  updateLinks() {
+    document.querySelectorAll('nav a[data-page], .brand[href], .top-actions a[href], #content a[href^="/"]').forEach(link => {
+      const url = new URL(link.href, location.href);
+      if (url.origin === location.origin && Object.hasOwn(PAGE_ROUTES, url.pathname)) {
+        link.href = this.routeURL(url.pathname);
+      }
+    });
+  }
+  render(){const w=this.w;applyTheme(w.user.theme);$('#user-name').textContent=w.user.name;$('#avatar').textContent=initials(w.user.name);$('#project-select').innerHTML=w.projects.length?w.projects.map(p=>`<option value="${esc(p._id)}" ${p._id===w.active?'selected':''}>${esc(p.name)}</option>`).join(''):'<option value="">No active project</option>';$('#project-select').disabled=!w.projects.length;$('#unread').textContent=w.notifications.filter(n=>!n.read).length||'';document.querySelectorAll('nav a[data-page]').forEach(a=>{const active=a.dataset.page===this.page;a.classList.toggle('active',active);if(active){a.setAttribute('aria-current','page');$('#crumb').textContent=a.textContent.trim().replace(/^[^A-Za-z]+/,'').replace(/\d+$/,'').trim();}else a.removeAttribute('aria-current');});const views={home:()=>this.dashboard.render(),projects:()=>this.projects.render(),board:()=>this.tasks.render(),team:()=>this.team.render(),calendar:()=>this.calendar.render(),analytics:()=>this.analytics.render(),notifications:()=>this.notifications(),settings:()=>this.settings()};$('#content').innerHTML=views[this.page]();this.updateLinks();if(this.page==='settings')this.bindSettings();}
   notifications(){return head('Notifications','Updates from your projects.',button('Mark all as read','read-notifications'))+panel('Inbox','Assignment and review updates.',this.w.notifications.map(n=>`<div class="list-row"><div><b>${esc(n.message)}</b><p>${fmt(n.createdAt)}</p></div>${tag(n.read?'Read':'New')}</div>`).join('')||'<p class="muted">No notifications yet.</p>');}
   settings(){const u=this.w.user;return head('Settings','Manage your profile, skills and preferences.')+`<div class="grid two">${panel('Your profile','Skills and capacity support task recommendations.',`<form id="profile-form"><label>Full name<input name="name" required maxlength="80" value="${esc(u.name)}"></label><label>Email<input value="${esc(u.email)}" disabled></label><label>Skills (comma separated)<input name="skills" maxlength="300" value="${esc(u.skills.join(', '))}"></label><label>Weekly capacity (hours)<input name="capacity" type="number" min="1" max="80" value="${u.capacity}" required></label><label>Theme<select name="theme"><option value="light">Light</option><option value="dark" ${u.theme==='dark'?'selected':''}>Dark</option></select></label><p class="error" role="alert"></p><button class="primary">Save profile</button></form>`)}${panel('Password','Choose a strong password for your account.',`<form id="password-form"><label>Current password<input type="password" name="current" required autocomplete="current-password"></label><label>New password<input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label><p class="error" role="alert"></p><button class="primary">Change password</button></form>`)}</div>`;}
-  bindSettings(){this.modal.bind('#profile-form',async d=>{d.capacity=Number(d.capacity);await this.w.mutate('/me','PUT',d);this.toast('Profile updated.');});this.modal.bind('#password-form',async(d,f)=>{await this.api.request('/me/password','PUT',d);f.reset();this.toast('Password changed.');});}
-  async action(a,id){const w=this.w;switch(a){case 'create-project':this.projects.edit();break;case 'edit-project':this.projects.edit(id);break;case 'delete-project':await this.projects.remove(id);break;case 'join-project':this.projects.join();break;case 'select-project':location.href=`/board?project=${encodeURIComponent(id)}`;break;case 'open-board':location.href=`/board?project=${encodeURIComponent(w.active)}`;break;case 'create-task':this.tasks.edit();break;case 'task-detail':await this.tasks.detail(id);break;case 'prev-month':this.calendar.shift(-1);this.render();break;case 'next-month':this.calendar.shift(1);this.render();break;case 'copy-code':await navigator.clipboard.writeText(w.detail.project.code);this.toast('Invite code copied.');break;case 'remove-member':if(confirm('Remove this member?')){await w.mutate(`/projects/${w.active}/members/${id}`,'DELETE');this.toast('Member removed.');}break;case 'read-notifications':await w.mutate('/notifications/read','PATCH',{});this.toast('Notifications marked as read.');break;}}
+  bindSettings(){this.modal.bind('#profile-form',async d=>{d.capacity=Number(d.capacity);this.w.user=await this.api.request('/me','PUT',d);applyTheme(this.w.user.theme);await this.w.load();this.toast('Profile updated.');});this.modal.bind('#password-form',async(d,f)=>{await this.api.request('/me/password','PUT',d);f.reset();this.toast('Password changed.');});}
+  async action(a,id){const w=this.w;switch(a){case 'create-project':this.projects.edit();break;case 'edit-project':this.projects.edit(id);break;case 'delete-project':await this.projects.remove(id);break;case 'join-project':this.projects.join();break;case 'retry-workspace':await this.init();break;case 'select-project':await this.navigate('/board',id);break;case 'open-board':await this.navigate('/board',w.active);break;case 'create-task':this.tasks.edit();break;case 'task-detail':await this.tasks.detail(id);break;case 'prev-month':this.calendar.shift(-1);this.render();break;case 'next-month':this.calendar.shift(1);this.render();break;case 'copy-code':await navigator.clipboard.writeText(w.detail.project.code);this.toast('Invite code copied.');break;case 'remove-member':if(confirm('Remove this member?')){await w.mutate(`/projects/${w.active}/members/${id}`,'DELETE');this.toast('Member removed.');}break;case 'read-notifications':await w.mutate('/notifications/read','PATCH',{});this.toast('Notifications marked as read.');break;}}
 }
 new Application().init();
